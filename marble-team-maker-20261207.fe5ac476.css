@@ -8,3 +8,5 @@
 body.arena-final .arena-canvas-wrap{box-shadow:none}
 .side-fields .field[hidden]{display:none}
 body.arena-result-visible main{z-index:4}body.arena-result-visible .arena-controls{display:none}
+.side-fields .field:nth-child(n){grid-column:auto}.side-fields .mode-field,.side-fields .field:has(#map-select),.side-fields .field:has(#speed-select),.side-fields .hint{grid-column:1/3}
+.rank-card ol{list-style:none;margin:0;padding:12px 18px}.rank-card li{padding:5px 0}

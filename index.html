@@ -6,16 +6,21 @@
 
   <main>
     <section id=settings class=settings aria-labelledby=settings-title>
-      <div class=section-head><div><p class=eyebrow>MARBLE TEAM MAKER<h1 id=settings-title>구슬로 만드는 랜덤 조편성</h1><p class=subtitle>한 사람당 구슬 하나. 실제로 들어간 도착 구멍의 조에 배정됩니다.</div></div>
+      <div class=section-head><div><p class=eyebrow>MARBLE GAME<h1 id=settings-title>구슬로 만드는 랜덤 조편성</h1><p id=settings-subtitle class=subtitle>한 사람당 구슬 하나. 실제로 들어간 도착 구멍의 조에 배정됩니다.</div></div>
       <div class=fields>
         <label class="field names-field"><span class=field-label>참가자 이름 <span id=participant-count class=count>0명</span></span><textarea id=in_names rows=7 placeholder="이름을 쉼표 또는 줄바꿈으로 구분해 입력하세요
 민지, 준호, 소라, 현우" spellcheck=false>민지, 준호, 소라, 현우, 지수, 다은</textarea></label>
         <div class=side-fields>
-          <label class="field mode-field"><span class=field-label>게임 모드</span><select id=game-mode><option value=classic>fall down<option value=arena>Arena Roulette</select></label>
+          <label class="field mode-field"><span class=field-label>게임 모드</span><select id=game-mode><option value=classic>fall down 조편성<option value=arena>Arena Roulette 조편성<option value=rank>fall down 등수 나누기</select></label>
           <label class=field><span class=field-label>조 개수</span><input type=number id=team-count min=2 max=100 value=2 inputmode=numeric></label>
+          <label class="field rank-field" hidden><span class=field-label>등수 방향</span><select id=rank-order><option value=first>내림차순 · 먼저 도착하면 1등<option value=last>오름차순 · 마지막에 도착하면 1등</select></label>
+          <label class="field rank-field" hidden><span class=field-label>결과 선택</span><select id=rank-selection><option value=all>전체 등수<option value=single>원하는 등수<option value=range>등수 범위</select></label>
+          <label class="field rank-field rank-number" hidden><span class=field-label>원하는 등수</span><input id=rank-target type=number min=1 value=1 inputmode=numeric></label>
+          <label class="field rank-field rank-range" hidden><span class=field-label>시작 등수</span><input id=rank-start type=number min=1 value=1 inputmode=numeric></label>
+          <label class="field rank-field rank-range" hidden><span class=field-label>끝 등수</span><input id=rank-end type=number min=1 value=2 inputmode=numeric></label>
           <label class=field><span class=field-label>경주 맵</span><select id=map-select></select></label>
           <label class=field><span class=field-label>경주 속도</span><select id=speed-select><option value=1>보통<option value=2>빠르게<option value=4>아주 빠르게</select></label>
-          <div class=hint>조별 정원은 최대 1명 차이로 계산되며, 구슬이 들어간 구멍으로 배정됩니다. 이름은 외부로 전송하지 않습니다.</div>
+          <div id=game-hint class=hint>조별 정원은 최대 1명 차이로 계산되며, 구슬이 들어간 구멍으로 배정됩니다. 이름은 외부로 전송하지 않습니다.</div>
         </div>
       </div>
       <div class=actions><button id=shuffle-button type=button class=secondary>↻ &nbsp; 구슬 다시 섞기</button><button id=start-button type=button class=primary>▶ &nbsp; 조편성 시작</button></div>
@@ -35,3 +40,4 @@
   <footer>경주 엔진: <a href=https://github.com/lazygyu/roulette target=_blank rel="noopener noreferrer">lazygyu/roulette</a> (MIT License) · 원본과 별개인 로컬 조편성 도구</footer>
   <script type=module src=marble-team-maker-20261207.eb841bef.js?v=3></script>
   <script type=module src=arena-ui.js?v=23></script>
+  <script type=module src=rank-ui.js?v=1></script>
