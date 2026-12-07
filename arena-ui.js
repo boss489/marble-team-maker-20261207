@@ -3,7 +3,7 @@ import {ArenaPhysics} from './arena-physics.js';
 const $ = id => document.getElementById(id);
 const bridge = window.__arenaBridge;
 const screen = $('arena-screen'), canvas = $('arena-canvas'), canvasWrap = canvas.parentElement;
-let game = null, frame = 0, last = 0, accumulator = 0, paused = false, sound = null, effects = [], assigned = [], calloutUntil = 0, finishAt = 0, lastHitSound = 0, classicRender = null, classicWinnerProgress = null;
+let game = null, frame = 0, last = 0, accumulator = 0, paused = false, fastForwardPointer = null, sound = null, effects = [], assigned = [], calloutUntil = 0, finishAt = 0, lastHitSound = 0, classicRender = null, classicWinnerProgress = null;
 const theme = bridge.engine._theme;
 const colors = i => `hsl(${Math.round(i * 360 / game.count)} 50% 50%)`;
 const marbleColor = i => `hsl(${360 / game.names.length * i} 100% ${theme.marbleLightness}%)`;
@@ -70,7 +70,7 @@ function draw(now) {
     const label = game.count <= 12 ? `${i + 1}조 ${game.teams[i].length}/${game.capacity[i]}` : `${i + 1}`;
     view.font = 'bold 16px sans-serif';
     const width = view.measureText(label).width + 16, height = 28;
-    const distance = R * worldScale * pixelsPerWorld - height / 2 + 1;
+    const distance = (R + game.pocketLength) * worldScale * pixelsPerWorld + height / 2 + 6;
     const x = centerX + Math.cos(a) * distance, y = centerY + Math.sin(a) * distance;
     view.fillStyle = 'rgba(8, 15, 32, .92)'; view.strokeStyle = colors(i); view.lineWidth = 2;
     view.beginPath();
@@ -94,9 +94,9 @@ function tick(now) {
   const delta = Math.min((now - (last || now)) / 1000, .05); last = now;
   const renderer = bridge.engine._renderer, viewZoom = Math.min(1, Math.min(renderer.width, renderer.height) / (60 * ((game.radius + game.pocketLength + 80) * .07)));
   if (!paused) {
-    accumulator += delta * Number($('speed-select').value);
-    let steps = 0;
-    while (accumulator >= 1 / 120 && steps++ < 24) {
+    accumulator += delta * Number($('speed-select').value) * (fastForwardPointer === null ? 1 : 2);
+    let steps = 0, maxSteps = fastForwardPointer === null ? 24 : 48;
+    while (accumulator >= 1 / 120 && steps++ < maxSteps) {
       for (const event of game.step(1 / 120)) {
         if (event.type === 'assign') {
           assigned.push({name: event.name, hue: 360 / game.names.length * game.names.indexOf(event.name), team: event.gate});
@@ -106,7 +106,7 @@ function tick(now) {
       }
       accumulator -= 1 / 120;
     }
-    if (steps > 24) accumulator = 0;
+    if (steps > maxSteps) accumulator = 0;
   }
   draw(now);
   if (game.finished) {
@@ -119,7 +119,7 @@ function tick(now) {
   }
   frame = requestAnimationFrame(tick);
 }
-function stop() { cancelAnimationFrame(frame); frame = 0; game = null; screen.hidden = true; document.body.classList.remove('arena-active', 'arena-final', 'arena-result-visible'); if (classicRender) { bridge.engine._render = classicRender; classicRender = null; document.body.appendChild(bridge.engine._renderer.canvas); bridge.engine._renderer.refreshSize(); } if (classicWinnerProgress) { bridge.engine._renderer.renderWinnerProgress = classicWinnerProgress; classicWinnerProgress = null; } $('arena-callout').textContent = ''; if (sound) { sound.close().catch(() => {}); sound = null; } }
+function stop() { cancelAnimationFrame(frame); frame = 0; game = null; fastForwardPointer = null; screen.hidden = true; document.body.classList.remove('arena-active', 'arena-final', 'arena-result-visible'); if (classicRender) { bridge.engine._render = classicRender; classicRender = null; document.body.appendChild(bridge.engine._renderer.canvas); bridge.engine._renderer.refreshSize(); } if (classicWinnerProgress) { bridge.engine._renderer.renderWinnerProgress = classicWinnerProgress; classicWinnerProgress = null; } $('arena-callout').textContent = ''; if (sound) { sound.close().catch(() => {}); sound = null; } }
 function begin(names, count) {
   stop(); game = new ArenaPhysics(names, count); bridge.begin(names); screen.hidden = false; document.body.classList.add('arena-active');
   classicRender = bridge.engine._render; bridge.engine._render = () => {};
@@ -151,6 +151,9 @@ $('start-button').addEventListener('click', event => {
   catch (error) { $('error-message').textContent = error.message; $('error-message').hidden = false; }
 }, true);
 $('arena-pause').addEventListener('click', () => { paused = !paused; $('arena-pause').textContent = paused ? '계속' : '일시정지'; });
+canvasWrap.addEventListener('pointerdown', event => { if (game && fastForwardPointer === null) fastForwardPointer = event.pointerId; });
+for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, event => { if (event.pointerId === fastForwardPointer) fastForwardPointer = null; });
+window.addEventListener('blur', () => { fastForwardPointer = null; });
 $('arena-restart').addEventListener('click', () => { if (game) begin(game.names, game.count); });
 $('arena-back').addEventListener('click', () => { stop(); bridge.cancel(); });
 $('mode-back').addEventListener('click', () => { stop(); bridge.engine._isRunning = false; bridge.engine.clearMarbles(); bridge.cancel(); });

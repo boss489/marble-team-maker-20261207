@@ -1,4 +1,5 @@
 import {rankWindow, rankedNames} from './rank-rules.js';
+import {LONG_RANK_MAP_TITLE} from './long-rank-map.js';
 
 const $ = id => document.getElementById(id);
 const bridge = window.__arenaBridge;
@@ -6,6 +7,15 @@ let ranks = [], total = 0, order = 'first', windowRange = null, running = false;
 
 function updateFields() {
   const rank = $('game-mode').value === 'rank', selection = $('rank-selection').value;
+  const maps = $('map-select'), longMap = bridge.engine.getMaps().find(map => map.title === LONG_RANK_MAP_TITLE);
+  if (longMap) {
+    const option = [...maps.options].find(item => item.value === String(longMap.index));
+    if (rank && !option) maps.add(new Option(longMap.title, longMap.index));
+    if (!rank && option) {
+      if (maps.value === option.value) { maps.value = '0'; bridge.engine.setMap(0); }
+      option.remove();
+    }
+  }
   document.querySelector('#team-count').closest('.field').hidden = rank;
   document.querySelectorAll('.rank-field').forEach(field => {
     field.hidden = !rank || field.classList.contains('rank-number') && selection !== 'single' || field.classList.contains('rank-range') && selection !== 'range';
