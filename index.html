@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang=ko><script type=importmap>{"imports":{"2rDQN":"./Box2D.simd.dd31b167.wasm","8BShk":"./Box2D.simd.efa16984.js","h7cmx":"./Box2D.b9b16b27.wasm","ilUZb":"./Box2D.dde3e5da.js","juMvj":"./ff.7fdc9e82.svg"}}</script><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=theme-color content=#111a35><meta name=description content="구슬 경주로 만드는 랜덤 조편성"><title>구슬 조편성 게임</title><link rel=stylesheet href=marble-team-maker-20261207.fe5ac476.css><body>
+  <header class=topbar>
+    <div class=brand><span class=brand-icon aria-hidden=true>●</span><span>구슬 <strong>조편성</strong></span><span class=badge>TEAM MAKER</span></div>
+    <div id=round-status class=round-status aria-live=polite>참가자를 입력하고 시작해 주세요</div>
+  </header>
+
+  <main>
+    <section id=settings class=settings aria-labelledby=settings-title>
+      <div class=section-head><div><p class=eyebrow>MARBLE TEAM MAKER<h1 id=settings-title>구슬로 만드는 랜덤 조편성</h1><p class=subtitle>한 사람당 구슬 하나. 실제로 들어간 도착 구멍의 조에 배정됩니다.</div></div>
+      <div class=fields>
+        <label class="field names-field"><span class=field-label>참가자 이름 <span id=participant-count class=count>0명</span></span><textarea id=in_names rows=7 placeholder="이름을 쉼표 또는 줄바꿈으로 구분해 입력하세요
+민지, 준호, 소라, 현우" spellcheck=false>민지, 준호, 소라, 현우, 지수, 다은</textarea></label>
+        <div class=side-fields>
+          <label class=field><span class=field-label>조 개수</span><input type=number id=team-count min=2 max=100 value=2 inputmode=numeric></label>
+          <label class=field><span class=field-label>경주 맵</span><select id=map-select></select></label>
+          <label class=field><span class=field-label>경주 속도</span><select id=speed-select><option value=1>보통<option value=2>빠르게<option value=4>아주 빠르게</select></label>
+          <div class=hint>조별 정원은 최대 1명 차이로 계산되며, 구슬이 들어간 구멍으로 배정됩니다. 이름은 외부로 전송하지 않습니다.</div>
+        </div>
+      </div>
+      <div class=actions><button id=shuffle-button type=button class=secondary>↻ &nbsp; 구슬 다시 섞기</button><button id=start-button type=button class=primary>▶ &nbsp; 조편성 시작</button></div>
+      <p id=error-message class=error role=alert hidden></p>
+    </section>
+
+    <section id=result class=result aria-labelledby=result-title hidden>
+      <p class=eyebrow>RACE COMPLETE<h2 id=result-title>조편성 완료!</h2><p id=result-summary class=subtitle></p>
+      <div id=teams class=team-grid></div>
+      <div class=actions><button id=copy-button class=secondary type=button>결과 복사</button><button id=csv-button class=secondary type=button>CSV 저장</button><button id=retry-button class=primary type=button>↻ &nbsp; 다시 편성하기</button></div>
+    </section>
+  </main>
+  <footer>경주 엔진: <a href=https://github.com/lazygyu/roulette target=_blank rel="noopener noreferrer">lazygyu/roulette</a> (MIT License) · 원본과 별개인 로컬 조편성 도구</footer>
+  <script type=module src=marble-team-maker-20261207.eb841bef.js></script>
