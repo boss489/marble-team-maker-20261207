@@ -85,6 +85,14 @@ export class TeamMode {
 
   _build() {
     const g = this.goalY, split = this.splitY, end = this.endY;
+    if (this.engine._stage.title === 'Yoru ni Kakeru') {
+      const stageWalls = this.physics.entities.filter(entity => entity.shape?.type === 'box' && entity.shape.height === 800 && [2, 21].includes(entity.x));
+      if (stageWalls.length === 2) {
+        this.physics.removeEntities(stageWalls);
+        // The original walls continue below the finish and block the outer team lanes.
+        this.physics.createEntities(stageWalls.map(wall => this._entity({ ...wall.shape, height: g + 392 }, { x: wall.x, y: (g - 408) / 2 })));
+      }
+    }
     const walls = [-1, 1].map(side => this._entity({ type: 'polyline', rotation: 0, points: [
       [this.origin + side * 16, -300], [this.origin + side * 16, g + 2],
       [this.origin + side * this.count * this.pitch / 2, split],

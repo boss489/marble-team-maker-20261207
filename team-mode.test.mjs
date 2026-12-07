@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TeamMode, closedRampPaths, rampHeightAt } from './team-mode.js';
 
-function setup(total, count) {
+function setup(total, count, title = 'Wheel of fortune') {
   const physics = {
     entities: [], removed: [], impulses: [],
     Box2D: { b2Vec2: class { constructor(x, y) { this.x = x; this.y = y; } } },
-    createEntities(items) { this.entities.push(...items.map(item => ({ ...item.position, body: { SetTransform() {} } }))); },
+    createEntities(items) { this.entities.push(...items.map(item => ({ ...item.position, shape: item.shape, body: { SetTransform() {} } }))); },
     removeEntities(items) { this.entities = this.entities.filter(entity => !items.includes(entity)); },
     removeMarble(id) { this.removed.push(id); },
     pushMarble(id, x, y) { this.impulses.push({ id, x, y }); },
@@ -14,9 +14,10 @@ function setup(total, count) {
   };
   const events = [];
   const engine = {
-    physics, _stage: { title: 'Wheel of fortune', goalY: 111 }, _camera: { lock() {} },
+    physics, _stage: { title, goalY: 111 }, _camera: { lock() {} },
     _marbles: [], _winners: [], _isRunning: true, dispatchEvent(event) { events.push(event); },
   };
+  if (title === 'Yoru ni Kakeru') physics.createEntities([2, 21].map(x => ({ position: { x, y: 0 }, shape: { type: 'box', width: 1, height: 800, color: '#222' } })));
   const mode = new TeamMode(engine, count, total);
   function marble(id, lane) {
     const position = { x: mode.centers[lane], y: mode.sensorY + 0.1 };
@@ -24,6 +25,15 @@ function setup(total, count) {
   }
   return { mode, engine, physics, events, marble };
 }
+
+test('Yoru ni Kakeru opens the outer lanes only for team play', () => {
+  const { mode, engine, physics } = setup(20, 4, 'Yoru ni Kakeru');
+  const walls = physics.entities.filter(entity => entity.shape?.type === 'box' && [2, 21].includes(entity.x));
+  assert.equal(walls.length, 2);
+  assert(walls.every(wall => wall.y + wall.shape.height / 2 === mode.goalY - 8));
+  assert.deepEqual(mode.centers.map(x => x < 2 || x > 21), [true, false, false, true]);
+  assert.equal(engine._stage.title, 'Yoru ni Kakeru');
+});
 
 for (const [total, count, expected] of [
   [20, 4, [5, 5, 5, 5]], [23, 4, [6, 6, 6, 5]], [30, 6, [5, 5, 5, 5, 5, 5]], [23, 3, [8, 8, 7]],
