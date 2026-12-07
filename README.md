@@ -10,7 +10,7 @@ https://boss489.github.io/marble-team-maker-20261207/
 
 ## 검증
 
-`node --test team-mode.test.mjs`
+`node --test *.test.mjs`
 
 상세 실행 결과는 `검증결과.txt`를 참고하세요.
 
