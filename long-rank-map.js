@@ -12,14 +12,16 @@ export function createLongRankMap(base) {
       ...entity.shape,
       points: entity.shape.points.flatMap(([x, y]) => y === 65
         ? [[x, y], ...wallBends[side]]
-        : [[x, y >= 99 ? y + extension : y]]),
+        : [[side && y >= 106.75 ? 17 : x, y >= 99 ? y + extension : y]]),
     },
   }));
   const obstacles = base.entities.slice(2).filter(entity => entity.position.y < 99);
   const finishObstacles = base.entities.slice(2).filter(entity => entity.position.y >= 99)
     .map(entity => ({...entity, position: {...entity.position, y: entity.position.y + extension}}));
-  const extraObstacles = [0, 111, 222].flatMap(offset =>
-    obstacles.filter(entity => entity.position.y >= 65 && (offset !== 222 || entity.type !== 'kinematic')).map(entity => ({
+  // The original peg grid leaves marble-sized pockets against the extended wall bends.
+  const extraObstacles = [0, 111].flatMap(offset =>
+    obstacles.filter(entity => entity.position.y >= 65 && entity.type === 'kinematic'
+      && entity.position.x < (offset ? 20 : 24)).map(entity => ({
       ...entity,
       position: {...entity.position, y: entity.position.y + offset},
     })));
@@ -29,14 +31,14 @@ export function createLongRankMap(base) {
     [162, [10, 14, 16]], [174, [10, 13, 17]], [180, [12.5, 17, 18.5]],
     [185, [7, 10, 14]], [199, [8, 12, 16]], [205, [5, 9, 21]],
     [212, [12, 16, 20]], [230, [10, 14, 18]], [235, [11.5, 16, 18]],
-    [252, [12, 14.5, 16]], [263, [11, 15, 19]], [267, [10, 14, 18]],
+    [263, [11, 15, 19]], [267, [10, 14, 18]],
     [274, [12, 15, 22]], [279, [9, 11, 17]], [290, [12.5, 17, 18.5]],
     [303, [10, 13, 16]],
   ];
   const bumpers = bumperRows.flatMap(([y, xs]) => xs.map((x, column) => ({
     type: 'static', position: {x, y: y + column * 3},
     shape: {type: 'circle', radius: 0.45, color: '#b7c7de'},
-    props: {density: 1, angularVelocity: 0, restitution: 1.2},
+    props: {density: 1, angularVelocity: 0, restitution: 0.85},
   })));
   const ramps = [112, 167, 222, 277].map((y, row) => ({
     type: 'static', position: {x: 0, y: 0},
@@ -45,18 +47,38 @@ export function createLongRankMap(base) {
       : [[8.25, y], [18.75, y + 5]]},
     props: {density: 1, angularVelocity: 0, restitution: 0.2},
   }));
-  const movingBars = [[11, 85, 2.5], [14.5, 135, 1.7], [11, 195, 2.5], [14.5, 245, 1.7]]
-    .map(([x, y, width], index) => ({
-      type: 'kinematic', position: {x, y},
-      shape: {type: 'box', width, height: 0.12, rotation: 0, color: '#ccb1b1'},
-      props: {density: 1, angularVelocity: index % 2 ? -3.5 : 3.5, restitution: 0.3},
-    }));
+  const wheels = [[11, 85, 2.5], [14.5, 135, 1.7], [11, 195, 2.5], [14.5, 245, 1.7]]
+    .flatMap(([x, y, width], index) => {
+      const color = index % 2 ? '#f3b86c' : '#66d9d0';
+      const props = {density: 1, angularVelocity: index % 2 ? -1.8 : 1.4, restitution: 0.3};
+      return [
+        ...[0, Math.PI / 3, Math.PI * 2 / 3].map(rotation => ({
+          type: 'kinematic', position: {x, y}, props,
+          shape: {type: 'box', width, height: 0.14, rotation, color},
+        })),
+        {type: 'kinematic', position: {x, y}, props,
+          shape: {type: 'circle', radius: 0.35, color}},
+      ];
+    });
+  const splitters = [141, 251].map(y => ({
+    type: 'static', position: {x: 14.5, y},
+    shape: {type: 'polyline', color: '#f3b86c', points: [[-2, 2], [0, 0], [2, 2]]},
+    props: {density: 1, angularVelocity: 0, restitution: 0.2},
+  }));
+  const extraRotors = [
+    [15, 96, 2.4], [13.5, 109, 2.4], [15, 122, 2.4], [17.5, 155, 2.1], [13.5, 161, 2.3],
+    [13.5, 208, 2.4], [13.5, 218, 2.4], [14, 258, 2.4], [15, 298, 2.4], [15, 315, 2.4],
+  ].map(([x, y, width], index) => ({
+    type: 'kinematic', position: {x, y},
+    shape: {type: 'box', width, height: 0.12, rotation: 0, color: '#a4bfff'},
+    props: {density: 1, angularVelocity: index % 2 ? -2.2 : 1.8, restitution: 0.3},
+  }));
   return {
     ...base,
     title: LONG_RANK_MAP_TITLE,
     goalY: base.goalY + extension,
     zoomY: base.zoomY + extension,
     adBoards: base.adBoards.map(board => ({...board, y: board.y + extension})),
-    entities: [...walls, ...base.entities.slice(2).filter(entity => entity.position.y < 65), ...extraObstacles, ...ramps, ...movingBars, ...bumpers, ...finishObstacles],
+    entities: [...walls, ...base.entities.slice(2).filter(entity => entity.position.y < 65), ...extraObstacles, ...ramps, ...wheels, ...splitters, ...extraRotors, ...bumpers, ...finishObstacles],
   };
 }
